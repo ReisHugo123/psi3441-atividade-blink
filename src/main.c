@@ -71,15 +71,21 @@ int main(void)
  *
  * O slide da atividade adota j < 7000 assumindo o clock default
  * do KL25Z em modo FEI (~21 MHz). Como o Zephyr 4.2 inicializa o
- * micro a 48 MHz via PLL/FLL, o numero de iteracoes precisa ser
- * proporcionalmente maior. Estimativa de partida:
+ * micro a 48 MHz via PLL/FLL, a estimativa inicial foi:
  *
  *     7000 iter * (48 MHz / 21 MHz) ~= 16000 iter por ms.
  *
- * O valor exato depende do otimizador. As variaveis sao declaradas
- * volatile para impedir que o compilador descarte o loop em -O2/-Os.
- * Ajuste fino e feito por inspecao do periodo observado.
- * ================================================================= */
+ * Esse valor superestimou o tempo por iteracao. Com as variaveis
+ * declaradas volatile, o compilador gera load/store em memoria a
+ * cada passo, o que no Cortex-M0+ custa cerca de 12 ciclos por
+ * iteracao (em vez dos ~3 estimados). Medindo o periodo real do
+ * pisca-LED, o fator de correcao observado foi 3,94:
+ *
+ *     16000 / 3,94 ~= 4060 iter por ms.
+ *
+ * Esse e o valor final adotado.
+ * ================================================================ */
+
 static void delayMs(int n)
 {
         volatile int i;
